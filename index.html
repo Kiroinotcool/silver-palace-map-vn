@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Silver Palace — Bản Đồ Tương Tác Silvernia (Tiếng Việt)</title>
+  <meta name="description" content="Bản đồ tương tác Silver Palace (Cung Điện Bạc) dành cho người chơi Việt Nam. Tra cứu 12 quận Silvernia, hệ thống Cống Ngầm, Rương Báu, Két Sắt, Câu Đố Mini, Cognito Pin và theo dõi tiến độ khám phá." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d111a'/%3E%3Cpath d='M32 8L40 24L56 32L40 40L32 56L24 40L8 32L24 24Z' fill='none' stroke='%23d4af6a' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%238ee8ff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top floating mobile toggle & brand bar -->
+    <button id="sidebarToggleBtn" class="floating-toggle-btn" aria-label="Đóng mở bảng điều khiển" title="Đóng / mở bảng điều khiển (Tab)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+      <span class="toggle-label">Hồ Sơ Bản Đồ</span>
+    </button>
+
+    <!-- Left Detective Dossier Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Bảng điều khiển bản đồ Silvernia">
+      <header class="sidebar-header">
+        <div class="brand-crest">
+          <svg class="crest-svg" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+            <polygon points="22,2 27,17 42,22 27,27 22,42 17,27 2,22 17,17" stroke="var(--gold)" stroke-width="1.4" fill="rgba(212,175,106,0.08)" />
+            <circle cx="22" cy="22" r="5" fill="var(--silverium)" opacity="0.9" />
+            <circle cx="22" cy="22" r="10" stroke="var(--silverium)" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.6" />
+          </svg>
+          <div>
+            <p class="brand-kicker">S.T.A.T.S. · HỒ SƠ THÁM TỬ</p>
+            <h1 class="brand-title">Silver Palace</h1>
+            <p class="brand-subtitle">Bản Đồ Tương Tác Silvernia · VN</p>
+          </div>
+        </div>
+        <button id="closeSidebarMobile" class="icon-btn mobile-only" aria-label="Đóng bảng điều khiển">✕</button>
+      </header>
+
+      <!-- Layer Switcher: Surface vs Sewer -->
+      <div class="layer-switcher" role="tablist" aria-label="Chọn tầng bản đồ">
+        <button class="layer-btn active" data-layer="surface" role="tab" aria-selected="true">
+          <span class="layer-btn-main"><span class="layer-dot surface-dot"></span><span>Mặt Đất</span></span>
+          <small>12 Quận</small>
+        </button>
+        <button class="layer-btn" data-layer="sewer" role="tab" aria-selected="false">
+          <span class="layer-btn-main"><span class="layer-dot sewer-dot"></span><span>Cống Ngầm</span></span>
+          <small>4 Khu Vực</small>
+        </button>
+      </div>
+
+      <!-- Overall Completion Summary -->
+      <section class="progress-card" aria-label="Tổng tiến độ khám phá">
+        <div class="progress-head">
+          <span>Tiến độ Silvernia</span>
+          <strong id="globalProgressText" class="mono">0 / 0 (0%)</strong>
+        </div>
+        <div class="progress-bar-track">
+          <div id="globalProgressFill" class="progress-bar-fill" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- Sidebar Navigation Tabs -->
+      <nav class="sidebar-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="filters" role="tab" aria-selected="true">Bộ Lọc</button>
+        <button class="tab-btn" data-tab="districts" role="tab" aria-selected="false">12 Quận</button>
+        <button class="tab-btn" data-tab="notes" role="tab" aria-selected="false">Ghim & Lưu</button>
+      </nav>
+
+      <!-- Tab 1: Filters & Search -->
+      <div id="tab-filters" class="tab-panel active">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Tìm địa danh, rương, két sắt, quận..." autocomplete="off" />
+          <button id="clearSearchBtn" class="clear-search-btn hidden" title="Xóa tìm kiếm">✕</button>
+        </div>
+
+        <div id="searchResults" class="search-results hidden"></div>
+
+        <div class="quick-actions-row">
+          <button id="showAllBtn" class="chip-btn">Hiện tất cả</button>
+          <button id="hideAllBtn" class="chip-btn">Ẩn tất cả</button>
+          <label class="toggle-inline">
+            <input type="checkbox" id="hideFoundToggle" />
+            <span>Ẩn đã tìm</span>
+          </label>
+        </div>
+
+        <div class="section-heading">
+          <span>Danh Mục Điểm Đánh Dấu</span>
+          <span id="visibleCountBadge" class="mono badge">0 điểm</span>
+        </div>
+
+        <div id="categoryList" class="category-list"></div>
+
+        <div class="bilingual-hint">
+          <label class="toggle-inline">
+            <input type="checkbox" id="showEnglishToggle" checked />
+            <span>Hiển thị kèm tên tiếng Anh gốc (đối chiếu game)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Tab 2: 12 Quarters & Sewer Progress -->
+      <div id="tab-districts" class="tab-panel">
+        <p class="panel-intro">
+          Nhấp vào bất kỳ quận nào để phóng to và theo dõi tỉ lệ hoàn thành khám phá tại khu vực đó.
+        </p>
+        <div id="districtList" class="district-list"></div>
+      </div>
+
+      <!-- Tab 3: Custom Pins & Save Data -->
+      <div id="tab-notes" class="tab-panel">
+        <div class="tool-card">
+          <h3>Ghim Cá Nhân Của Thám Tử</h3>
+          <p class="muted">
+            Bật chế độ đặt ghim hoặc <strong>nhấp chuột phải</strong> trực tiếp lên bản đồ để tự lưu vị trí rương mới, mẹo giải đố hoặc boss.
+          </p>
+          <button id="togglePinModeBtn" class="primary-btn full-width">
+            + Bật chế độ đặt ghim trên bản đồ
+          </button>
+          <div id="customPinsList" class="custom-pins-list"></div>
+        </div>
+
+        <div class="tool-card">
+          <h3>Sao Lưu & Chia Sẻ Tiến Độ</h3>
+          <p class="muted">
+            Dữ liệu được lưu tự động trên trình duyệt. Bạn có thể xuất file JSON để chuyển máy hoặc gửi cho bạn bè.
+          </p>
+          <div class="btn-grid">
+            <button id="exportDataBtn" class="secondary-btn">Xuất JSON</button>
+            <button id="importDataBtn" class="secondary-btn">Nhập JSON</button>
+            <input type="file" id="importFileInput" accept="application/json" class="hidden" />
+          </div>
+          <button id="resetProgressBtn" class="danger-btn full-width">Đặt lại toàn bộ tiến độ</button>
+        </div>
+
+        <div class="tool-card community-card">
+          <h3>Ghi Chú Cho Người Chơi VN</h3>
+          <p class="muted">
+            Bản đồ hỗ trợ song ngữ Việt – Anh vì <em>Silver Palace</em> bản quốc tế chưa có tiếng Việt chính thức. Bấm <strong>Phím Space</strong> để căn giữa lại Silvernia, <strong>L</strong> để đổi tầng Mặt Đất / Cống Ngầm.
+          </p>
+        </div>
+      </div>
+
+      <footer class="sidebar-footer">
+        <span>Silvernia Cartography · Cộng đồng VN</span>
+        <a href="https://github.com/Kiroinotcool/silver-palace-map-vn" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </footer>
+    </aside>
+
+    <!-- Main Interactive Cartographic Viewport -->
+    <main class="map-stage" id="mapStage">
+      <!-- Top-right HUD: Layer badge + Custom pin mode indicator -->
+      <div class="top-hud">
+        <div class="hud-pill" id="activeDistrictHud">
+          <span class="hud-dot"></span>
+          <span id="hudLayerTitle">High Peers · Mặt Đất</span>
+          <span class="hud-sep">|</span>
+          <span id="hudHoverDistrict" class="muted">Di chuột để xem quận</span>
+        </div>
+        <div id="pinModeBanner" class="pin-mode-banner hidden">
+          <span>Chế độ đặt ghim đang bật — Nhấp lên bản đồ để đánh dấu</span>
+          <button id="cancelPinModeBtn" class="mini-close">Hủy</button>
+        </div>
+      </div>
+
+      <!-- Interactive SVG Map Container -->
+      <div id="mapViewport" class="map-viewport" tabindex="0" aria-label="Bản đồ Silvernia tương tác">
+        <div id="mapWorld" class="map-world">
+          <svg id="mapSvg" viewBox="0 0 2400 1600" width="2400" height="1600" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Subtle drafting grid pattern -->
+              <pattern id="draftGrid" width="80" height="80" patternUnits="userSpaceOnUse">
+                <path d="M 80 0 L 0 0 0 80" fill="none" stroke="rgba(212,175,106,0.06)" stroke-width="1" />
+                <path d="M 40 0 L 40 80 M 0 40 L 80 40" fill="none" stroke="rgba(212,175,106,0.025)" stroke-width="0.7" />
+              </pattern>
+              <!-- Sewer grid pattern -->
+              <pattern id="sewerGrid" width="60" height="60" patternUnits="userSpaceOnUse">
+                <path d="M 60 0 L 0 0 0 60" fill="none" stroke="rgba(94,234,212,0.07)" stroke-width="1" />
+              </pattern>
+              <!-- Water hatch pattern -->
+              <pattern id="waterWaves" width="36" height="16" patternUnits="userSpaceOnUse">
+                <path d="M0 8 Q9 4 18 8 T36 8" fill="none" stroke="rgba(142,232,255,0.14)" stroke-width="1.2" />
+              </pattern>
+              <!-- Glow filter for Silverium & selected items -->
+              <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <!-- River gradient -->
+              <linearGradient id="riverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0b1d2e" />
+                <stop offset="50%" stop-color="#112b42" />
+                <stop offset="100%" stop-color="#0a1826" />
+              </linearGradient>
+              <!-- Sewer tunnel gradient -->
+              <linearGradient id="sewerChannelGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0c2624" />
+                <stop offset="50%" stop-color="#133d39" />
+                <stop offset="100%" stop-color="#0c2624" />
+              </linearGradient>
+              <!-- Vignette radial -->
+              <radialGradient id="mapVignette" cx="50%" cy="50%" r="70%">
+                <stop offset="65%" stop-color="rgba(10,13,20,0)" />
+                <stop offset="100%" stop-color="rgba(6,8,13,0.72)" />
+              </radialGradient>
+            </defs>
+
+            <!-- Base Layer rendered dynamically by app.js depending on surface/sewer -->
+            <g id="svgBackdrop"></g>
+            <g id="svgGeography"></g>
+            <g id="svgDistricts"></g>
+            <g id="svgRoads"></g>
+            <g id="svgDistrictLabels"></g>
+            <g id="svgCompass"></g>
+          </svg>
+
+          <!-- HTML Marker Overlay Layer (crisp pins at all zoom scales) -->
+          <div id="markerLayer" class="marker-layer"></div>
+        </div>
+      </div>
+
+      <!-- Bottom-left Coordinates & Compass Scale -->
+      <div class="bottom-left-hud">
+        <div class="coord-box mono">
+          <span id="coordReadout">X: 1200 · Y: 800</span>
+          <span class="coord-sep">|</span>
+          <span id="zoomReadout">100%</span>
+        </div>
+      </div>
+
+      <!-- Bottom-right Zoom & Utility Controls -->
+      <div class="map-controls" aria-label="Điều khiển bản đồ">
+        <button id="zoomInBtn" class="map-ctrl-btn" title="Phóng to (+)">+</button>
+        <button id="zoomOutBtn" class="map-ctrl-btn" title="Thu nhỏ (-)">−</button>
+        <button id="resetViewBtn" class="map-ctrl-btn" title="Căn giữa bản đồ (Space)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
+          </svg>
+        </button>
+        <button id="quickLayerBtn" class="map-ctrl-btn" title="Đổi tầng Mặt Đất / Cống Ngầm (L)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Right Floating Dossier Inspector Drawer (Marker Details) -->
+      <article id="markerCard" class="marker-card hidden" aria-live="polite">
+        <div class="marker-card-header">
+          <span id="cardCategoryBadge" class="card-cat-badge"></span>
+          <button id="closeCardBtn" class="icon-btn" aria-label="Đóng chi tiết">✕</button>
+        </div>
+        <h2 id="cardTitleVi" class="card-title"></h2>
+        <p id="cardTitleEn" class="card-subtitle"></p>
+        <div class="card-meta">
+          <span id="cardDistrict" class="meta-pill"></span>
+          <span id="cardCoords" class="meta-pill mono"></span>
+        </div>
+        <p id="cardDesc" class="card-desc"></p>
+        <div id="cardTipBox" class="card-tip hidden">
+          <strong class="tip-label">Mẹo điều tra:</strong>
+          <span id="cardTipText"></span>
+        </div>
+        <div class="card-actions">
+          <button id="cardToggleFoundBtn" class="primary-btn">Đánh dấu đã tìm thấy</button>
+          <button id="cardJumpLayerBtn" class="accent-btn hidden">Chuyển sang tầng liên kết</button>
+          <div class="card-secondary-row">
+            <button id="cardShareBtn" class="secondary-btn">Sao chép link tọa độ</button>
+            <button id="cardDeleteCustomBtn" class="danger-btn hidden">Xóa ghim</button>
+          </div>
+        </div>
+      </article>
+      <!-- Toast Notification (centered inside map stage) -->
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <!-- Modal for Creating a Custom Detective Pin -->
+  <div id="customPinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customPinModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="customPinModalTitle">Thêm Ghim Cá Nhân</h3>
+        <button id="closePinModalBtn" class="icon-btn" aria-label="Đóng">✕</button>
+      </div>
+      <form id="customPinForm" class="modal-body">
+        <p class="muted mono" id="customPinCoordsPreview"></p>
+        <label class="field-label">
+          <span>Tên điểm đánh dấu</span>
+          <input type="text" id="pinTitleInput" required maxlength="64" placeholder="VD: Rương trên ban công tầng 2" />
+        </label>
+        <label class="field-label">
+          <span>Loại điểm</span>
+          <select id="pinCategorySelect"></select>
+        </label>
+        <label class="field-label">
+          <span>Ghi chú / Mẹo tìm</span>
+          <textarea id="pinNoteInput" rows="3" maxlength="260" placeholder="VD: Leo từ ống khói gần Voicepipe Café..."></textarea>
+        </label>
+        <div class="modal-footer">
+          <button type="button" id="cancelCustomPinForm" class="secondary-btn">Hủy</button>
+          <button type="submit" class="primary-btn">Lưu Ghim</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
